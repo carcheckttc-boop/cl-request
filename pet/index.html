@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ปุยปุย">
+<meta name="theme-color" content="#ffe9dc">
+<title>ปุยปุย สัตว์เลี้ยงของฉัน</title>
+<meta name="claude:search" content="A virtual pet game in Thai, made for iPad touch screens. You raise a small round creature in a cosy room: feed it, pet it, scrub it clean in the bath, put it to bed, play a star-catching mini game for coins and shop for food. It grows through three stages as it levels up, like a pocket digital pet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and playful, a small creature you look after
+   IDEA: a dollhouse room seen through the lid of a toy box
+   PICTURE: the room with the pet, large and alive, reacting to every touch
+   COLOUR and TYPE: peach room, coral and sunshine accents; Mitr, rounded Thai lettering
+   LAYOUT: iPad landscape: room left, care panel right; portrait and phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9dc,#1f1828);--ink:light-dark(#3a2330,#f7e8ef);--soft:light-dark(#86606e,#c9adbd);--card:light-dark(#fffaf6,#2c2238);--line:light-dark(#f3cdb9,#463757);--coral:#ff6f61;--sun:#ffc93c;
+--wall:light-dark(#ffd6c2,#4a3658);--dot:light-dark(#ffc3a8,#55406a);--floor:light-dark(#efa27a,#6b4a63);--board:light-dark(#e08f68,#5d3f57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mitr,"Noto Sans Thai",system-ui,sans-serif;font-weight:300;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.app{max-width:1240px;margin:0 auto;display:grid;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+.stage{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:8/5;background:var(--wall);box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--line),0 24px 50px -22px rgba(120,50,40,.45);margin:8px}
+.stage svg{display:block;width:100%;height:100%;touch-action:none}
+.wall{fill:var(--wall)}.dots{fill:var(--dot)}.floor{fill:var(--floor)}.board{stroke:var(--board)}
+.tone{fill:var(--pc)}.toneS{stroke:var(--pc)}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+#eyes.blink .eye{transform:scaleY(.1)}
+#bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite}
+#bob.zz{animation-duration:4.5s}
+#bob.jump{animation:jump .6s ease-out}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.02,.98)}}
+@keyframes jump{30%{transform:translateY(-55px) scale(.95,1.06)}65%{transform:translateY(0) scale(1.08,.92)}}
+.fly{transform-box:fill-box;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+.bite{transform-box:fill-box;transform-origin:center;animation:bite 1.1s ease-in forwards}
+@keyframes bite{0%{transform:translateY(-40px)}40%{transform:translateY(0)}100%{transform:scale(0);opacity:0}}
+.z{font:600 30px Mitr,sans-serif;fill:#fff;animation:zf 3s ease-in-out infinite;opacity:0}
+.z:nth-child(2){animation-delay:1s}.z:nth-child(3){animation-delay:2s}
+@keyframes zf{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-60px)}}
+#dim{transition:opacity .8s}.poop{cursor:pointer}
+.say{position:absolute;left:50%;top:6%;transform:translateX(-50%) scale(.9);background:#fff;color:#3a2330;padding:10px 18px;border-radius:20px;font-size:clamp(15px,2vw,19px);font-weight:400;box-shadow:0 6px 16px -6px rgba(0,0,0,.3);opacity:0;transition:.25s;pointer-events:none;max-width:80%;text-align:center}
+.say.on{opacity:1;transform:translateX(-50%) scale(1)}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;left:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:auto}
+.pill{background:rgba(255,255,255,.92);color:#3a2330;border-radius:999px;padding:6px 14px;font-weight:500;font-size:15px}
+.hud button{min-height:44px}
+.star{position:absolute;width:clamp(56px,8vw,76px);height:clamp(56px,8vw,76px);border:0;background:none;padding:0;pointer-events:auto;animation:tw 1.6s ease-in-out forwards;cursor:pointer}
+.star svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+@keyframes tw{0%{transform:scale(0) rotate(-40deg)}15%{transform:scale(1.1)}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+.panel{display:grid;gap:16px;padding-top:8px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
+.lv{background:var(--coral);color:#fff;border-radius:999px;padding:4px 12px;font-weight:500;font-size:15px}
+.coins{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-weight:500;font-size:19px;white-space:nowrap}
+.sub{color:var(--soft);margin:-8px 0 0;font-size:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.xp{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.xp i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .4s}
+.xpl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:6px}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.sl{display:flex;justify-content:space-between;font-size:15px}.sl b{font-weight:500}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.st.low .sl b{color:var(--coral)}.st.low .bar i{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+.need{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.act{min-height:76px;border-radius:20px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;gap:2px;padding:8px 4px;font-size:16px;font-weight:400;transition:transform .12s,background .2s}
+.act:active{transform:scale(.95)}.act svg{width:30px;height:30px}
+.act.on{background:var(--sun);border-color:var(--sun);color:#3a2330}
+.act:disabled,.food:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h2{font-size:20px;margin:0 0 10px;font-weight:500}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.food{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:10px;display:grid;justify-items:center;text-align:center;gap:2px;min-height:44px}
+.food span{font-size:15px;font-weight:400}.food small{font-size:13px;color:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1;min-height:48px}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--coral);color:#fff;font-weight:500}
+.btn.ghost{background:var(--line);color:var(--ink)}
+.sw{width:48px;height:48px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin:12px 0 0}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#3a2330;color:#fff;padding:12px 22px;border-radius:16px;transition:transform .3s;z-index:9;font-weight:400;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:600px){.act{min-height:68px;font-size:15px}.stage{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){#bob,.z,.st.low .bar i{animation:none!important}.z{opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="stage" id="stage">
+  <svg id="svg" viewBox="0 0 800 500" role="img" aria-label="ห้องของสัตว์เลี้ยง แตะเพื่อเล่น ลูบเพื่อแสดงความรัก">
+   <defs>
+    <pattern id="pd" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="4" class="dots"/><circle cx="33" cy="33" r="4" class="dots"/></pattern>
+    <radialGradient id="gb" cx=".38" cy=".3" r=".8"><stop id="g1" offset="0"/><stop id="g2" offset="1"/></radialGradient>
+    <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#c8ecff"/></linearGradient>
+    <linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d4a"/><stop offset="1" stop-color="#3f3576"/></linearGradient>
+   </defs>
+   <rect width="800" height="340" class="wall"/><rect width="800" height="340" fill="url(#pd)"/>
+   <rect y="330" width="800" height="14" fill="#fff" opacity=".55"/>
+   <rect y="340" width="800" height="160" class="floor"/>
+   <g class="board" stroke-width="3" opacity=".7"><path d="M0 390H800M0 445H800M120 340v50M380 340v50M640 340v50M250 390v55M520 390v55M60 445v55M330 445v55M700 445v55"/></g>
+   <!-- window -->
+   <g transform="translate(530 52)">
+    <rect x="-10" y="-10" width="210" height="180" rx="16" fill="#fff"/>
+    <rect width="190" height="160" rx="10" id="sky" fill="url(#skyD)"/>
+    <g id="dayBits"><circle cx="140" cy="45" r="24" fill="#ffd84a"/><g fill="#fff"><ellipse cx="55" cy="100" rx="34" ry="14"/><ellipse cx="75" cy="88" rx="22" ry="16"/></g></g>
+    <g id="nightBits" style="display:none"><circle cx="140" cy="45" r="22" fill="#fff4c8"/><circle cx="130" cy="40" r="20" fill="#2a2760"/><g fill="#fff"><circle cx="40" cy="30" r="2.5"/><circle cx="80" cy="60" r="2"/><circle cx="30" cy="110" r="2"/><circle cx="100" cy="125" r="2.5"/><circle cx="165" cy="120" r="2"/></g></g>
+    <path d="M95 0v160M0 80h190" stroke="#fff" stroke-width="8"/>
+    <path d="M-18 -16q30 90 6 196h-14V-16z" fill="#ff8fa3"/><path d="M208 -16q-30 90 -6 196h14V-16z" fill="#ff8fa3"/>
+    <rect x="-24" y="-22" width="238" height="10" rx="5" fill="#c97b5a"/>
+   </g>
+   <!-- frame and shelf -->
+   <g transform="translate(80 70)"><rect width="120" height="96" rx="8" fill="#fff"/><rect x="10" y="10" width="100" height="76" rx="4" fill="#ffe3a3"/><path d="M60 72 C30 50 36 24 60 40 C84 24 90 50 60 72z" fill="#ff6f61"/></g>
+   <rect x="60" y="232" width="170" height="12" rx="6" fill="#c97b5a"/>
+   <g transform="translate(110 232)"><path d="M-22 0h44l-6 -40h-32z" fill="#ff9a6a"/><path d="M0 -40q-30-30-10-70q10 30 10 70M0-40q25-40 40-50q-10 40-40 50M0-40q-30-20-44-20q20 25 44 20" fill="#56b870"/></g>
+   <g transform="translate(190 232)"><rect x="-14" y="-46" width="28" height="46" rx="4" fill="#8cc8ff"/><rect x="-14" y="-30" width="28" height="8" fill="#fff" opacity=".6"/></g>
+   <!-- rug, ball -->
+   <ellipse cx="400" cy="394" rx="215" ry="40" fill="#ff8fa3"/><ellipse cx="400" cy="394" rx="180" ry="30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 10" opacity=".7"/>
+   <g transform="translate(680 440)"><circle r="28" fill="#ffc93c"/><path d="M-28 0a28 28 0 0056 0" fill="#ff6f61"/><circle cx="-9" cy="-10" r="6" fill="#fff" opacity=".6"/></g>
+   <g id="poops"></g>
+   <!-- pet -->
+   <g id="pet" transform="translate(400 382)">
+    <g id="psc">
+     <ellipse cy="6" rx="105" ry="16" fill="#000" opacity=".13"/>
+     <g id="bob">
+      <path id="tail" class="tone" d="M88 -40q60 -8 48 -62q-6 22 -44 30z"/>
+      <g id="ears"><ellipse cx="-58" cy="-150" rx="22" ry="38" transform="rotate(-20 -58 -150)" class="tone"/><ellipse cx="58" cy="-150" rx="22" ry="38" transform="rotate(20 58 -150)" class="tone"/><ellipse cx="-58" cy="-146" rx="10" ry="22" transform="rotate(-20 -58 -146)" fill="#ffb3c7"/><ellipse cx="58" cy="-146" rx="10" ry="22" transform="rotate(20 58 -146)" fill="#ffb3c7"/></g>
+      <g id="ant"><path d="M0 -152Q6 -178 18 -190" stroke-width="6" fill="none" class="toneS" stroke-linecap="round"/><circle cx="20" cy="-193" r="11" fill="#ffc93c"/></g>
+      <ellipse cx="-50" cy="2" rx="28" ry="13" class="tone"/><ellipse cx="50" cy="2" rx="28" ry="13" class="tone"/>
+      <ellipse cx="0" cy="-72" rx="102" ry="86" fill="url(#gb)"/>
+      <ellipse cx="0" cy="-38" rx="60" ry="40" fill="#fff" opacity=".4"/>
+      <ellipse cx="-40" cy="-130" rx="26" ry="11" fill="#fff" opacity=".4" transform="rotate(-25 -40 -130)"/>
+      <g id="dirt" fill="#8a6a4a"><circle cx="-60" cy="-40" r="9"/><circle cx="45" cy="-20" r="7"/><circle cx="70" cy="-100" r="6"/><circle cx="-20" cy="-140" r="5"/><circle cx="10" cy="-30" r="5"/></g>
+      <ellipse id="sick" cx="0" cy="-96" rx="84" ry="44" fill="#6dbb7a" opacity=".3"/>
+      <g id="eyes"><g class="eye"><ellipse cx="-36" cy="-92" rx="12" ry="16" fill="#2b1d2b"/><circle cx="-32" cy="-98" r="4.5" fill="#fff"/></g><g class="eye"><ellipse cx="36" cy="-92" rx="12" ry="16" fill="#2b1d2b"/><circle cx="40" cy="-98" r="4.5" fill="#fff"/></g></g>
+      <g id="shut" stroke="#2b1d2b" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-48 -90q12 10 24 0"/><path d="M24 -90q12 10 24 0"/></g>
+      <ellipse cx="-66" cy="-64" rx="15" ry="9" fill="#ff8fab" opacity=".65"/><ellipse cx="66" cy="-64" rx="15" ry="9" fill="#ff8fab" opacity=".65"/>
+      <path id="mouth" stroke="#2b1d2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="sweat" d="M84 -134q11 17 0 24q-11-7 0-24" fill="#7fd0ff"/>
+     </g>
+    </g>
+   </g>
+   <rect id="dim" width="800" height="500" fill="#140c2a" opacity="0" pointer-events="none"/>
+   <g id="zzz" transform="translate(470 190)" style="display:none"><text class="z">Z</text><text class="z" x="20" y="-10">z</text><text class="z" x="36" y="-24">Z</text></g>
+   <g id="fx" pointer-events="none"></g>
+  </svg>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="ov" id="ov"></div>
+ </div>
+
+ <div class="panel">
+  <div class="head"><h1 id="nm">ปุยปุย</h1><span class="lv" id="lv">Lv.1</span>
+   <span class="coins"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#ffc93c"/><circle cx="13" cy="13" r="8" fill="none" stroke="#e8a317" stroke-width="2"/></svg><span id="coin">0</span><span class="sr" style="font-size:14px;color:var(--soft)">เหรียญ</span></span></div>
+  <p class="sub" id="sub">ตัวจิ๋ว · อายุ 0 วัน</p>
+  <div class="card">
+   <div class="xp"><i id="xpb"></i></div>
+   <div class="xpl"><span>ประสบการณ์</span><span id="xpt"></span></div>
+  </div>
+  <div class="card"><div id="stats"></div><p class="need" id="need"></p></div>
+  <div class="acts">
+   <button class="act" data-a="feed"><svg viewBox="0 0 32 32"><path d="M3 15h26a13 11 0 01-26 0z" fill="#ff8a5c"/><circle cx="12" cy="12" r="3.5" fill="#ffc93c"/><circle cx="19" cy="11" r="4" fill="#ff6f61"/></svg>ให้อาหาร</button>
+   <button class="act" data-a="play"><svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.5-9 8 2.5 12L20 29.5 9.5 35.5 12 23.5l-9-8L15 14z" fill="#ffc93c"/></svg>เกมจับดาว</button>
+   <button class="act" data-a="bath"><svg viewBox="0 0 32 32"><circle cx="11" cy="19" r="8" fill="#8cd0ff"/><circle cx="22" cy="12" r="6" fill="#bfe6ff"/><circle cx="23" cy="24" r="4" fill="#8cd0ff"/></svg>อาบน้ำ</button>
+   <button class="act" data-a="sleep"><svg viewBox="0 0 32 32"><path d="M20 4a12 12 0 1 0 8 19A10 10 0 0 1 20 4z" fill="#a99cf0"/></svg><span id="sleepL">เข้านอน</span></button>
+   <button class="act" data-a="shop"><svg viewBox="0 0 32 32"><path d="M6 11h20l-2 17H8z" fill="#ff6f9c"/><path d="M11 11V8a5 5 0 0110 0v3" fill="none" stroke="#c94a78" stroke-width="2.5"/></svg>ร้านค้า</button>
+   <button class="act" data-a="set"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ffd9c7"/><circle cx="11" cy="12" r="3" fill="#a99cf0"/><circle cx="20" cy="11" r="3" fill="#8fe0c4"/><circle cx="22" cy="19" r="3" fill="#ff8a5c"/></svg>ตั้งค่า</button>
+  </div>
+  <div class="card" id="drawer"></div>
+  <p class="hint">แตะตัวเพื่อทักทาย ลากนิ้วบนตัวเพื่อลูบหัว · ความคืบหน้าบันทึกอัตโนมัติในอุปกรณ์นี้</p>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='puipui-v1';
+const FOODS={apple:{n:'แอปเปิล',h:15,f:3,p:5},carrot:{n:'แครอท',h:12,f:1,p:4},fish:{n:'ปลาย่าง',h:30,f:6,p:12},cake:{n:'เค้กสตรอว์เบอร์รี',h:18,f:22,p:18},med:{n:'ยาแก้ป่วย',h:0,f:0,p:25}};
+const ICON={
+ apple:'<circle cx="20" cy="23" r="13" fill="#ff5a5f"/><path d="M20 10q2-6 7-6" stroke="#7a4a2a" stroke-width="2.5" fill="none"/><ellipse cx="26" cy="8" rx="5" ry="3" fill="#5cc46b"/><circle cx="15" cy="19" r="3" fill="#fff" opacity=".6"/>',
+ carrot:'<path d="M10 14l20 4-17 19z" fill="#ff9a3c"/><path d="M28 16l6-8M30 18l8-2M27 14l2-9" stroke="#4fb35b" stroke-width="3" stroke-linecap="round"/>',
+ fish:'<ellipse cx="18" cy="20" rx="13" ry="8" fill="#7fb6e8"/><path d="M30 20l8-7v14z" fill="#7fb6e8"/><circle cx="11" cy="18" r="2" fill="#26324a"/><path d="M17 14v12M22 13v14" stroke="#5a92c8" stroke-width="2"/>',
+ cake:'<path d="M6 22h28v12H6z" fill="#ffe0c2"/><path d="M6 22q7-6 14 0q7-6 14 0" fill="#ff9ab8"/><rect x="18" y="8" width="4" height="12" fill="#8fd3ff"/><path d="M20 2q4 3 0 6q-4-3 0-6" fill="#ffc93c"/>',
+ med:'<rect x="6" y="14" width="28" height="14" rx="7" fill="#fff" stroke="#e8577a" stroke-width="2"/><path d="M20 14h7a7 7 0 010 14h-7z" fill="#e8577a"/>'
+};
+const ic=(k,s=44)=>`<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true">${ICON[k]}</svg>`;
+const STAR='<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.5-9 8 2.5 12L20 29.5 9.5 35.5 12 23.5l-9-8L15 14z" fill="#ffc93c" stroke="#fff" stroke-width="2"/></svg>';
+const COLORS=[['ลาเวนเดอร์','#d5c8ff','#9a80ee'],['มิ้นต์','#b5f0da','#4fbf98'],['พีช','#ffd2bb','#f28a5e'],['ฟ้า','#c2e3ff','#5aa2e6']];
+const STATS=[['hunger','อิ่มท้อง','#ff8a5c'],['fun','ความสุข','#ff6f9c'],['energy','พลังงาน','#ffc93c'],['clean','ความสะอาด','#5fb8ff']];
+const STAGES=['ตัวจิ๋ว','วัยซน','โตเต็มวัย'];
+const POOPS=[[175,455],[600,462],[270,478]];
+const DEF=()=>({name:'ปุยปุย',color:0,lv:1,xp:0,coins:30,hunger:70,fun:75,energy:80,clean:85,sick:false,sleeping:false,poop:0,fed:0,inv:{apple:3,carrot:2,fish:1,cake:0,med:0},born:Date.now(),t:Date.now()});
+let S;
+try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEF()}
+S.inv=Object.assign(DEF().inv,S.inv||{});
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const svg=$('#svg'),fx=$('#fx'),bob=$('#bob');
+let mode=null,drawer='feed',eating=0,resetArm=false;
+
+function say(t,ms=2600){const e=$('#say');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),ms)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+const stage=()=>S.lv<3?0:S.lv<6?1:2;
+const scale=()=>[.8,1,1.12][stage()];
+
+function gain(x){S.xp+=x;while(S.xp>=S.lv*100){S.xp-=S.lv*100;const before=stage();S.lv++;S.coins+=20;toast(`เลเวลอัป! ตอนนี้ Lv.${S.lv} รับ 20 เหรียญ`);if(stage()>before)setTimeout(()=>say(`โตเป็น${STAGES[stage()]}แล้ว!`,3500),900)}}
+
+function decay(min){
+ if(S.sleeping){S.energy+=3*min;S.hunger-=.3*min;S.fun-=.1*min}
+ else{S.hunger-=.6*min;S.fun-=(S.sick?1:.5)*min;S.energy-=.35*min}
+ S.clean-=(.25+.3*S.poop)*min;
+ for(const[k]of STATS)S[k]=clamp(S[k]);
+ if(S.sleeping&&S.energy>=100){S.sleeping=false;say('ตื่นแล้ว! สดชื่นสุดๆ')}
+ if(!S.sick&&STATS.filter(([k])=>S[k]<12).length>=2){S.sick=true;say('ไม่ค่อยสบายเลย… ขอยาหน่อยนะ',3500)}
+}
+
+$('#stats').innerHTML=STATS.map(([k,n,c])=>`<div class="st" id="s-${k}"><div class="sl"><span>${n}</span><b id="v-${k}"></b></div><div class="bar"><i id="b-${k}" style="background:${c}"></i></div></div>`).join('');
+
+function needText(){
+ if(S.sleeping)return 'กำลังหลับปุ๋ย ปล่อยให้พักจนพลังงานเต็มนะ';
+ if(S.sick)return 'ไม่สบาย ไปที่ ให้อาหาร แล้วเลือกยาแก้ป่วย (ซื้อได้ที่ร้านค้า)';
+ if(S.poop)return 'มีของเลอะบนพื้น แตะเพื่อเก็บกวาด';
+ const [k]=STATS.slice().sort((a,b)=>S[a[0]]-S[b[0]])[0];
+ if(S[k]>70)return 'อารมณ์ดีมาก ลองเล่นเกมจับดาวเก็บเหรียญดูไหม';
+ return {hunger:'เริ่มหิวแล้ว อยากกินอะไรอร่อยๆ',fun:'เหงานิดหน่อย ลองลูบหัวหรือชวนเล่นเกม',energy:'ง่วงแล้ว ถึงเวลาเข้านอน',clean:'ตัวเริ่มเลอะ พาไปอาบน้ำหน่อย'}[k];
+}
+
+function render(){
+ $('#nm').textContent=S.name;$('#lv').textContent='Lv.'+S.lv;$('#coin').textContent=S.coins;
+ const days=Math.floor((Date.now()-S.born)/864e5);
+ $('#sub').textContent=`${STAGES[stage()]} · อายุ ${days} วัน${S.sick?' · ไม่สบาย':''}`;
+ $('#xpb').style.width=(S.xp/(S.lv*100)*100)+'%';$('#xpt').textContent=`${Math.floor(S.xp)} / ${S.lv*100}`;
+ for(const[k]of STATS){$('#b-'+k).style.width=S[k]+'%';$('#v-'+k).textContent=Math.round(S[k])+'%';$('#s-'+k).classList.toggle('low',S[k]<25)}
+ $('#need').textContent=needText();
+ // pet
+ const c=COLORS[S.color]||COLORS[0];$('#pet').style.setProperty('--pc',c[2]);$('#g1').setAttribute('stop-color',c[1]);$('#g2').setAttribute('stop-color',c[2]);
+ const st=stage();$('#psc').setAttribute('transform',`scale(${scale()})`);
+ $('#ant').style.display=st>=1?'':'none';$('#ears').style.display=st>=2?'':'none';$('#tail').style.display=st>=2?'':'none';
+ $('#eyes').style.display=S.sleeping?'none':'';$('#shut').style.display=S.sleeping?'':'none';
+ $('#zzz').style.display=S.sleeping?'':'none';$('#dim').setAttribute('opacity',S.sleeping?.5:0);bob.classList.toggle('zz',S.sleeping);
+ $('#sick').style.display=S.sick?'':'none';$('#sweat').style.display=S.sick||S.energy<20?'':'none';
+ $('#dirt').setAttribute('opacity',Math.max(0,(60-S.clean)/60).toFixed(2));
+ const avg=(S.hunger+S.fun+S.energy+S.clean)/4,m=$('#mouth');
+ if(eating){m.setAttribute('d','M-15 -56Q0 -26 15 -56Z');m.setAttribute('fill','#c2405a')}
+ else if(S.sleeping){m.setAttribute('d','M-6 -52Q0 -46 6 -52');m.setAttribute('fill','none')}
+ else if(S.sick||avg<35){m.setAttribute('d','M-16 -46Q0 -62 16 -46');m.setAttribute('fill','none')}
+ else if(avg<60){m.setAttribute('d','M-12 -52H12');m.setAttribute('fill','none')}
+ else{m.setAttribute('d','M-20 -58Q0 -30 20 -58Z');m.setAttribute('fill','#c2405a')}
+ const night=(()=>{const h=new Date().getHours();return h<6||h>=18})()||S.sleeping;
+ $('#sky').setAttribute('fill',night?'url(#skyN)':'url(#skyD)');$('#dayBits').style.display=night?'none':'';$('#nightBits').style.display=night?'':'none';
+ $('#poops').innerHTML=POOPS.slice(0,S.poop).map(([x,y],i)=>`<g class="poop" data-p="${i}" transform="translate(${x} ${y})"><circle r="34" fill="transparent"/><ellipse cy="0" rx="26" ry="11" fill="#9b6a44"/><ellipse cy="-12" rx="19" ry="9" fill="#a8754d"/><ellipse cy="-22" rx="11" ry="7" fill="#b5835a"/><circle cx="-6" cy="-12" r="2.5" fill="#2b1d2b"/><circle cx="6" cy="-12" r="2.5" fill="#2b1d2b"/></g>`).join('');
+ $('#sleepL').textContent=S.sleeping?'ปลุก':'เข้านอน';
+ document.querySelectorAll('.act').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',(a==='bath'&&mode==='bath')||(a==='sleep'&&S.sleeping)||((a==='feed'||a==='shop'||a==='set')&&drawer===a));b.disabled=mode==='game'||(mode==='bath'&&a!=='bath')});
+}
+
+function drawDrawer(){
+ const d=$('#drawer'),ks=Object.keys(FOODS);
+ if(drawer==='feed')d.innerHTML=`<h2>ตู้กับข้าว</h2><div class="tray">${ks.map(k=>`<button class="food" data-eat="${k}" ${S.inv[k]?'':'disabled'}>${ic(k)}<span>${FOODS[k].n}</span><small>${k==='med'?'รักษาอาการป่วย':'อิ่ม +'+FOODS[k].h} · มี ${S.inv[k]}</small></button>`).join('')}</div>`;
+ else if(drawer==='shop')d.innerHTML=`<h2>ร้านค้า · มี ${S.coins} เหรียญ</h2><div class="tray">${ks.map(k=>`<button class="food" data-buy="${k}" ${S.coins>=FOODS[k].p?'':'disabled'}>${ic(k)}<span>${FOODS[k].n}</span><small>${FOODS[k].p} เหรียญ · มี ${S.inv[k]}</small></button>`).join('')}</div><p class="hint">เหรียญได้จากเกมจับดาว เก็บกวาด และเลเวลอัป</p>`;
+ else d.innerHTML=`<h2>ตั้งค่า</h2><form class="row" id="nf"><input id="ni" maxlength="14" value="" aria-label="ชื่อสัตว์เลี้ยง" placeholder="ตั้งชื่อใหม่"><button class="btn">บันทึกชื่อ</button></form>
+  <h2 style="margin-top:16px">สีตัว</h2><div class="row">${COLORS.map((c,i)=>`<button class="sw ${S.color===i?'on':''}" data-col="${i}" style="background:${c[2]}" aria-label="สี${c[0]}"></button>`).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn ghost" id="rst">${resetArm?'แตะอีกครั้งเพื่อเริ่มใหม่ทั้งหมด':'เริ่มเลี้ยงตัวใหม่'}</button></div>`;
+ const ni=$('#ni');if(ni)ni.value=S.name;
+}
+
+function chomp(k){
+ const s=scale(),g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('transform',`translate(${400-22} ${382-62*s-22}) scale(1.1)`);g.innerHTML=`<g class="bite">${ICON[k]}</g>`;fx.appendChild(g);
+ eating++;render();setTimeout(()=>{g.remove();eating--;render()},1100);
+}
+function eat(k){
+ if(S.sleeping)return say('Zzz… กำลังหลับอยู่');
+ if(!S.inv[k])return;
+ if(k==='med'){if(!S.sick)return say('สบายดีอยู่แล้วนะ ไม่ต้องกินยา');S.inv.med--;S.sick=false;S.fun=clamp(S.fun+10);gain(10);chomp(k);say('หายป่วยแล้ว! ขอบคุณนะ')}
+ else{
+  if(S.hunger>=97)return say('อิ่มแปล้แล้ว กินไม่ไหวแล้วว');
+  const f=FOODS[k];S.inv[k]--;S.hunger=clamp(S.hunger+f.h);S.fun=clamp(S.fun+f.f);gain(8);chomp(k);
+  say(rnd(['อร่อยจัง!','งั่มๆ','ชอบมากเลย',`${f.n} อร่อยที่สุด`]));
+  if(++S.fed>=3&&S.poop<3){S.fed=0;setTimeout(()=>{if(S.poop<3){S.poop++;save();render();say('อุ๊ย… ทำเลอะแล้ว')}},7000)}
+ }
+ save();render();drawDrawer();
+}
+function buy(k){const f=FOODS[k];if(S.coins<f.p)return;S.coins-=f.p;S.inv[k]++;save();render();drawDrawer();toast(`ซื้อ${f.n}แล้ว`)}
+
+function jump(){bob.classList.remove('jump');void bob.getBBox();bob.classList.add('jump');setTimeout(()=>bob.classList.remove('jump'),650)}
+function spark(x,y,type){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x} ${y})`);
+ g.innerHTML=type==='heart'?'<path class="fly" d="M0 8C-14-4-7-16 0-8C7-16 14-4 0 8z" fill="#ff6f9c"/>':`<circle class="fly" r="${8+Math.random()*12}" fill="#fff" fill-opacity=".55" stroke="#bfe6ff" stroke-width="2"/>`;
+ fx.appendChild(g);setTimeout(()=>g.remove(),1150);
+}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function onPet(p){const s=scale(),dx=(p.x-400)/(105*s),dy=(p.y-(382-72*s))/(95*s);return dx*dx+dy*dy<=1.15}
+
+let drag=null,last=0;
+svg.addEventListener('pointerdown',e=>{
+ const pp=e.target.closest('.poop');
+ if(pp){S.poop=Math.max(0,S.poop-1);S.clean=clamp(S.clean+5);S.coins+=2;gain(5);say('ขอบคุณที่ช่วยเก็บนะ!');save();render();return}
+ const p=pt(e);if(!onPet(p)||mode==='game')return;
+ drag={x:p.x,y:p.y,moved:0};try{svg.setPointerCapture(e.pointerId)}catch(_){}
+});
+svg.addEventListener('pointermove',e=>{
+ if(!drag)return;const p=pt(e);drag.moved+=Math.hypot(p.x-drag.x,p.y-drag.y);drag.x=p.x;drag.y=p.y;
+ const now=performance.now();if(now-last<90||!onPet(p))return;last=now;
+ if(mode==='bath'){S.clean=clamp(S.clean+1.6);spark(p.x,p.y,'bubble');gain(.3);if(S.clean>=100)endBath(true)}
+ else if(S.sleeping){}
+ else{S.fun=clamp(S.fun+.8);spark(p.x,p.y-10,'heart');gain(.2)}
+ render();
+});
+const up=()=>{
+ if(!drag)return;const tap=drag.moved<12;drag=null;
+ if(tap&&mode!=='bath'){
+  if(S.sleeping)return say('Zzz… ฝันดีอยู่');
+  jump();
+  say(S.sick?'ตัวร้อนๆ ไม่ค่อยสบาย':S.hunger<30?'หิวแล้ววว':S.energy<25?'ง่วงจังเลย':S.clean<30?'ตัวคันๆ อยากอาบน้ำ':rnd(['รักนะ!','เล่นกันอีกไหม?','วันนี้สนุกจัง','ฮิฮิ จั๊กจี้','เธอคือเพื่อนที่ดีที่สุด']));
+  S.fun=clamp(S.fun+2);gain(1);
+ }
+ save();
+};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+
+function startBath(){
+ if(S.sleeping)return say('รอตื่นก่อนนะ');
+ mode='bath';$('#ov').innerHTML='<div class="hud"><span class="pill">ถูตัวด้วยนิ้วเพื่อทำฟองสบู่</span><button class="pill" id="done" style="border:0">เสร็จแล้ว</button></div>';
+ $('#done').onclick=()=>endBath(false);say('อาบน้ำกัน! ถูให้ทั่วเลยนะ');render();
+}
+function endBath(full){if(mode!=='bath')return;mode=null;$('#ov').innerHTML='';if(full){S.poop=S.poop;gain(10);say('หอมสะอาดแล้ว!')}save();render()}
+
+function startGame(){
+ if(S.sleeping)return say('Zzz… กำลังหลับอยู่');
+ if(S.energy<15)return say('เหนื่อยแล้ว ขอนอนก่อนนะ');
+ mode='game';let score=0,left=20;const ov=$('#ov');
+ ov.innerHTML='<div class="hud"><span class="pill" id="gs">ดาว 0</span><span class="pill" id="gt">เหลือ 20 วินาที</span></div>';
+ say('แตะดาวให้ได้มากที่สุด!');render();
+ const spawn=setInterval(()=>{
+  const b=document.createElement('button');b.className='star';b.setAttribute('aria-label','ดาว');b.innerHTML=STAR;
+  b.style.left=(4+Math.random()*82)+'%';b.style.top=(18+Math.random()*58)+'%';
+  b.onpointerdown=ev=>{ev.preventDefault();score++;$('#gs').textContent='ดาว '+score;b.remove();jump()};
+  ov.appendChild(b);setTimeout(()=>b.remove(),1600);
+ },600);
+ const tm=setInterval(()=>{
+  left--;$('#gt').textContent=`เหลือ ${left} วินาที`;
+  if(left<=0){clearInterval(spawn);clearInterval(tm);ov.innerHTML='';mode=null;
+   S.coins+=score;S.fun=clamp(S.fun+Math.min(40,score*3));S.energy=clamp(S.energy-12);S.hunger=clamp(S.hunger-5);gain(score*2+5);
+   toast(`จับได้ ${score} ดวง รับ ${score} เหรียญ`);say(score>=15?'เก่งมากกก!':'สนุกจัง เล่นอีกนะ');save();render();if(drawer==='shop')drawDrawer()}
+ },1000);
+}
+
+document.querySelector('.acts').addEventListener('click',e=>{
+ const b=e.target.closest('.act');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='feed'||a==='shop'||a==='set'){drawer=a;resetArm=false;drawDrawer();render();if(innerWidth<900)$('#drawer').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ else if(a==='play')startGame();
+ else if(a==='bath')mode==='bath'?endBath(false):startBath();
+ else if(a==='sleep'){S.sleeping=!S.sleeping;say(S.sleeping?'ฝันดีนะ…':S.energy<30?'งืม… ยังง่วงอยู่เลย':'อรุณสวัสดิ์!');save();render()}
+});
+$('#drawer').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.eat)eat(t.dataset.eat);
+ else if(t.dataset.buy)buy(t.dataset.buy);
+ else if(t.dataset.col){S.color=+t.dataset.col;save();render();drawDrawer()}
+ else if(t.id==='rst'){if(!resetArm){resetArm=true;drawDrawer();return}S=DEF();resetArm=false;mode=null;$('#ov').innerHTML='';save();render();drawDrawer();toast('ยินดีต้อนรับเพื่อนใหม่!')}
+});
+$('#drawer').addEventListener('submit',e=>{e.preventDefault();const v=$('#ni').value.trim();if(v){S.name=v;save();render();toast(`ชื่อใหม่: ${v}`)}});
+
+function blink(){if(!S.sleeping){$('#eyes').classList.add('blink');setTimeout(()=>$('#eyes').classList.remove('blink'),140)}setTimeout(blink,2000+Math.random()*3500)}
+
+let lastTick=Date.now(),saveN=0;
+function tick(){
+ const now=Date.now(),min=(now-lastTick)/6e4;lastTick=now;
+ decay(min>.2?Math.min(min,720)*.5:min);
+ render();if(++saveN%10===0)save();
+}
+// catch up on time away, at half rate so the pet is gentle with you
+{const away=(Date.now()-S.t)/6e4;if(away>.2){decay(Math.min(away,720)*.5);if(away>60)setTimeout(()=>say(`คิดถึงจัง! ไปไหนมาตั้ง ${away>=1440?Math.floor(away/1440)+' วัน':Math.round(away/60)+' ชั่วโมง'}`,3500),600)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});
+addEventListener('pagehide',save);
+drawDrawer();render();save();setInterval(tick,1000);setTimeout(blink,1500);
+if(!(Date.now()-S.t>36e5))setTimeout(()=>say(`สวัสดี! ฉันชื่อ${S.name}`),500);
+}
+</script>
+</body>
+</html>
